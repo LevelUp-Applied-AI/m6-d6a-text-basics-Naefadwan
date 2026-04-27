@@ -10,7 +10,13 @@ Test your work: the autograder runs automatically when you open a PR.
 
 import spacy
 
-nlp = spacy.load("en_core_web_sm")
+try:
+    nlp = spacy.load("en_core_web_sm")
+except OSError:
+    # If the model isn't present, download it and load again
+    from spacy.cli import download
+    download("en_core_web_sm")
+    nlp = spacy.load("en_core_web_sm")
 
 
 def preprocess_text(text, stop_words):
@@ -31,7 +37,9 @@ def preprocess_text(text, stop_words):
     """
     # TODO: Call nlp(text), iterate tokens, skip token.is_punct and
     #       token.is_space, lowercase token.text, drop stop words
-    pass
+    doc = nlp(text)
+    tokens = [token.text.lower() for token in doc if not token.is_punct and not token.is_space and token.text.lower() not in stop_words]
+    return tokens
 
 
 def extract_linguistic_annotations(text):
@@ -45,7 +53,9 @@ def extract_linguistic_annotations(text):
         token. Use spaCy's .text, .pos_, and .dep_ attributes.
     """
     # TODO: Process text with spaCy and build annotation tuples
-    pass
+    doc = nlp(text)
+    annotations = [(token.text, token.pos_, token.dep_) for token in doc]
+    return annotations
 
 
 def extract_entities(text):
@@ -60,7 +70,9 @@ def extract_entities(text):
         and .label_ attributes.
     """
     # TODO: Process text with spaCy and extract entity tuples
-    pass
+    doc = nlp(text)
+    entities = [(entity.text, entity.label_) for entity in doc.ents]
+    return entities
 
 
 if __name__ == "__main__":
